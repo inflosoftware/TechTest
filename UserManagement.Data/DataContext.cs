@@ -8,8 +8,17 @@ public class DataContext : DbContext, IDataContext
 {
     public DataContext() => Database.EnsureCreated();
 
+    // Database creation/migration for this instance is handled at startup (see Program.cs), not here.
+    public DataContext(DbContextOptions<DataContext> options) : base(options) { }
+
     protected override void OnConfiguring(DbContextOptionsBuilder options)
-        => options.UseInMemoryDatabase("UserManagement.Data.DataContext");
+    {
+        // Falls back to InMemory when no options were supplied by DI (e.g. parameterless usage in tests).
+        if (!options.IsConfigured)
+        {
+            options.UseInMemoryDatabase("UserManagement.Data.DataContext");
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder model)
         => model.Entity<User>().HasData(new[]
